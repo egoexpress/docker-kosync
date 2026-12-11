@@ -113,6 +113,23 @@ curl -H "Accept: application/vnd.koreader.v1+json" \
 
 Accounts are per user; every user only sees their own progress.
 
+### How documents are matched
+
+KOReader derives the document key on the device, not from the path, so a book
+may live at different locations and even carry different file names on each
+device. The default method is *Binary*: a partial MD5 over 1 KiB samples at
+offsets 256 B, 1 KiB, 4 KiB, 16 KiB, … up to 256 MiB, cached in the book's
+`.sdr` settings. A copy of the same file always matches; a converted book
+(EPUB ↔ KEPUB), a different edition, or a re-download with changed metadata
+does not, even when the text is identical. Because only samples are read,
+files need not be byte-identical in the strict sense, but everything in those
+regions must match.
+
+The alternative *Filename* method hashes only the bare file name (extension
+included, case-sensitive, path ignored). It has to be selected on every
+device, and switching methods changes the document key, so progress stored
+under the other key is no longer found.
+
 ## Data and backups
 
 Everything lives in the named volume `kosync_data`, mounted at
