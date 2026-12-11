@@ -1,0 +1,15 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": [
+    "config:recommended"
+  ],
+  "packageRules": [
+    {
+      "description": "kosync is pinned to an upstream master commit; bump it by hand (see README)",
+      "matchPackageNames": [
+        "ghcr.io/koreader/kosync"
+      ],
+      "enabled": false
+    }
+  ]
+}

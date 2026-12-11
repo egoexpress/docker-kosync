@@ -1,0 +1,24 @@
+name: validate
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  compose-config:
+    name: Compose config
+    runs-on: ubuntu-latest
+    env:
+      VIRTUAL_HOST: kosync.example.com
+      LETSENCRYPT_EMAIL: admin@example.com
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Validate docker-compose.yml
+        run: docker compose config --quiet

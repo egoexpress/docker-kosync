@@ -1,20 +1,34 @@
 services:
+
   app:
+    # Upstream image, built from master at sha-46ef6b8 (2026-09-23).
+    # Bump this tag deliberately; see "Updating" in the README.
     image: ghcr.io/koreader/kosync:sha-46ef6b8
     restart: unless-stopped
     environment:
       - VIRTUAL_HOST=${VIRTUAL_HOST}
-      - VIRTUAL_PORT=8080
+      # 17200 is the plain-HTTP listener. nginx-proxy terminates TLS, so the
+      # container's own HTTPS port 7200 and its self-signed certificate are
+      # not used.
+      - VIRTUAL_PORT=17200
       - LETSENCRYPT_HOST=${VIRTUAL_HOST}
       - LETSENCRYPT_EMAIL=${LETSENCRYPT_EMAIL}
+      - ENABLE_USER_REGISTRATION=${ENABLE_USER_REGISTRATION:-true}
     volumes:
-      - data:/app/data
+      # Redis holds every account and all reading progress.
+      - data:/var/lib/redis
     networks:
       - proxy_frontend
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
 
 volumes:
   data:
 
 networks:
   proxy_frontend:
+    name: proxy_frontend
     external: true
