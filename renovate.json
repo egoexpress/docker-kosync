@@ -5,11 +5,14 @@
   ],
   "packageRules": [
     {
-      "description": "kosync is pinned to an upstream master commit; bump it by hand (see README)",
+      "description": "kosync has no version tags for master builds, so follow the latest tag by digest",
+      "matchDatasources": [
+        "docker"
+      ],
       "matchPackageNames": [
         "ghcr.io/koreader/kosync"
       ],
-      "enabled": false
+      "pinDigests": true
     }
   ]
 }

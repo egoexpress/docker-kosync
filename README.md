@@ -18,7 +18,7 @@ only a 32-character hash per document plus the progress values.
 | `docker-compose.yml`                  | The sync server and its persistent data volume               |
 | `.env.example`                        | Template for hostname, certificate email and registration    |
 | `.github/workflows/validate.yml`      | CI check that the Compose file renders                       |
-| `renovate.json`                       | Automated updates, except for the pinned kosync image        |
+| `renovate.json`                       | Automated updates, including the kosync digest               |
 
 ## Architecture
 
@@ -133,16 +133,26 @@ name `kosync` in Portainer.
 
 ## Updating
 
-The image is pinned to `ghcr.io/koreader/kosync:sha-46ef6b8`, a master build
-from 2026-09-23. Upstream tags releases (`v2.1.1`, …) and additionally pushes a
-`latest` tag for every master build; the pinned commit is newer than the last
-release and includes account deletion, password changes and Redis connection
-pooling.
+Upstream tags releases (`v2.1.1`, …) and additionally pushes `latest` for every
+master commit, whose image is newer than the last release. The stack runs
 
-To update, pick a tag from the
-[package page](https://github.com/koreader/koreader-sync-server/pkgs/container/kosync),
-change the tag in `docker-compose.yml`, and push. Renovate is configured not to
-touch this image because the `sha-*` tags carry no version to compare.
+```
+ghcr.io/koreader/kosync:latest@sha256:ac8758d7…
+```
+
+— the `latest` tag pinned to the digest that was current when this was written
+(master commit `sha-46ef6b8`, 2026-09-23). The digest makes the running image
+reproducible; `latest` alone would silently change on every redeploy.
+
+Renovate watches that digest and opens a pull request when upstream moves
+`latest`. Merging it and pushing to `main` redeploys the stack through the
+webhook. To update by hand, take the current digest from the
+[package page](https://github.com/koreader/koreader-sync-server/pkgs/container/kosync)
+and replace the `@sha256:` part:
+
+```sh
+docker buildx imagetools inspect ghcr.io/koreader/kosync:latest | head -1
+```
 
 ## Troubleshooting
 
