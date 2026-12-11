@@ -17,6 +17,7 @@ services:
     volumes:
       # Redis holds every account and all reading progress.
       - data:/var/lib/redis
+      - logs:/var/log/redis
     networks:
       - proxy_frontend
     logging:
@@ -27,6 +28,7 @@ services:
 
 volumes:
   data:
+  logs:
 
 networks:
   proxy_frontend:

@@ -110,20 +110,26 @@ Accounts are per user; every user only sees their own progress.
 
 ## Data and backups
 
-Everything lives in the named volume `docker-kosync_data`, mounted at
+Everything lives in the named volume `kosync_data`, mounted at
 `/var/lib/redis`:
 
 - Redis AOF and RDB files with accounts and reading progress
+
+The separate `kosync_logs` volume keeps the Redis log; the application's own logs are in the
+container's `docker logs`.
 
 Redis runs with `appendonly yes`, so a plain restart loses nothing. For a
 consistent copy, stop the container first:
 
 ```sh
 docker compose stop app
-docker run --rm -v docker-kosync_data:/data -v "$PWD":/backup \
+docker run --rm -v kosync_data:/data -v "$PWD":/backup \
   alpine tar czf /backup/kosync-backup.tar.gz -C /data .
 docker compose start app
 ```
+
+Both volumes are prefixed with the compose project name, which is the stack
+name `kosync` in Portainer.
 
 ## Updating
 
