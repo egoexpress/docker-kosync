@@ -49,28 +49,32 @@ Both proxy containers and this stack share the external Docker network
 
 ## Configuration
 
-| Variable                   | Value            | Notes                                                          |
-| -------------------------- | ---------------- | -------------------------------------------------------------- |
-| `VIRTUAL_HOST`             | `kosync.innovention.de` | Domain nginx-proxy serves; must already resolve             |
-| `LETSENCRYPT_EMAIL`        | `bjoern-letsencrypt@innovention.de` | Let's Encrypt contact address               |
-| `ENABLE_USER_REGISTRATION` | `true`           | Allow account creation through the API                         |
+| Variable                   | Example          | Notes                                                     |
+| -------------------------- | ---------------- | --------------------------------------------------------- |
+| `VIRTUAL_HOST`             | `kosync.example.com` | Domain nginx-proxy serves; must already resolve       |
+| `LETSENCRYPT_EMAIL`        | `admin@example.com`  | Let's Encrypt contact address                          |
+| `ENABLE_USER_REGISTRATION` | `true`           | Allow account creation through the API                    |
+
+Set these in your stack environment or in a local `.env` copied from
+`.env.example`; the values above are placeholders, not defaults.
 
 `ENABLE_USER_REGISTRATION` is read at container start. Leave it `true` while
-the family's devices register, then switch it to `false` and redeploy so the
-public API can no longer create accounts. Registration is open to anyone who
-can reach the host, and there is no invite mechanism.
+your devices register, then switch it to `false` and redeploy so the public API
+can no longer create accounts. Registration is open to anyone who can reach the
+host, and there is no invite mechanism.
 
 ## Deployment
 
-This instance is deployed as a Portainer GitOps stack on the Focus host:
+This repository is meant to be run as a Portainer GitOps stack on any Docker
+host that already runs nginx-proxy:
 
-- Stack name `kosync`, environment `Focus`
+- Stack name, environment and host are yours to choose
 - Repository `https://github.com/egoexpress/docker-kosync`, branch `main`,
   compose path `docker-compose.yml`
-- Stack environment: `VIRTUAL_HOST`, `LETSENCRYPT_EMAIL`,
-  `ENABLE_USER_REGISTRATION`
-- Auto-update through the stack webhook; the matching GitHub push hook lives in
-  this repository.
+- Provide `VIRTUAL_HOST`, `LETSENCRYPT_EMAIL` and `ENABLE_USER_REGISTRATION` as
+  stack environment variables
+- For auto-update, enable the stack webhook and add a matching GitHub push hook
+  in your fork
 
 A push to `main` therefore redeploys the stack immediately. To run it by hand
 instead:
@@ -99,8 +103,9 @@ curl -H "Accept: application/vnd.koreader.v1+json" \
 
 ## Using it from KOReader
 
-1. On the reader: **Tools → Progress sync → Custom sync server** and enter
-   `https://kosync.innovention.de`.
+1. On the reader: **Tools → Progress sync → Custom sync server** and enter the
+   hostname from `VIRTUAL_HOST` as an `https://` URL (for example
+   `https://kosync.example.com`).
 2. Register a username and password (the same credentials on every device).
    KOReader hashes the password with MD5 locally; the server never sees it.
 3. Open a book and let the plugin push progress. Repeat the setup on the other
@@ -128,8 +133,8 @@ docker run --rm -v kosync_data:/data -v "$PWD":/backup \
 docker compose start app
 ```
 
-Both volumes are prefixed with the compose project name, which is the stack
-name `kosync` in Portainer.
+Both volumes are prefixed with the compose project name (the stack name in
+Portainer).
 
 ## Updating
 
